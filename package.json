@@ -35,7 +35,7 @@
     "vue": "3.4.21",
     "vue-json-pretty": "2.4.0",
     "vue-router": "4.3.0",
-    "zod": "3.23.5"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@bg-dev/nuxt-naiveui": "1.13.0",
