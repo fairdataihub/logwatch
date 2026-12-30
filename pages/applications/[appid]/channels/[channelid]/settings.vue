@@ -62,59 +62,46 @@ const saveChannelSettings = async () => {
 </script>
 
 <template>
-  <main class="px-3">
-    <div
-      class="flex w-full items-center justify-between bg-white px-6 py-3 pt-6"
-    >
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900">Settings</h1>
-        <p class="text-sm text-slate-600">Manage your app channel here</p>
+  <main class="w-full">
+    <form @submit.prevent="saveChannelSettings">
+      <PageHeader title="Settings" description="Manage your app channel here">
+        <template #actions>
+          <n-button
+            color="black"
+            attr-type="submit"
+            :loading="saveLoading"
+            :disabled="channelName.trim() === ''"
+          >
+            <template #icon>
+              <Icon name="ph:floppy-disk" />
+            </template>
+            Save
+          </n-button>
+        </template>
+      </PageHeader>
+
+      <div class="flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium text-slate-900">Channel name</span>
+          <n-input
+            v-model:value="channelName"
+            placeholder="Channel name"
+            size="large"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium text-slate-900">
+            Channel description
+          </span>
+          <n-input
+            v-model:value="channelDescription"
+            placeholder="Channel description"
+            type="textarea"
+            size="large"
+          />
+        </label>
       </div>
-
-      <n-button
-        type="primary"
-        size="large"
-        color="black"
-        :loading="saveLoading"
-        :disabled="channelName.trim() === ''"
-        @click="saveChannelSettings"
-      >
-        <template #icon>
-          <Icon name="ic:round-save" />
-        </template>
-        Save
-      </n-button>
-    </div>
-
-    <n-divider />
-
-    <n-flex vertical :size="[20, 40]" class="px-6">
-      <n-flex vertical>
-        <p class="text-sm">Channel Name</p>
-
-        <n-input
-          v-model:value="channelName"
-          placeholder="Channel Name"
-          class="w-full"
-          size="large"
-        />
-      </n-flex>
-
-      <n-flex vertical>
-        <p class="text-sm">Channel Description</p>
-
-        <n-input
-          v-model:value="channelDescription"
-          placeholder="Channel Description"
-          class="w-full"
-          type="textarea"
-          size="large"
-        />
-
-        <template #action>
-          <div class="flex items-center justify-end"></div>
-        </template>
-      </n-flex>
-    </n-flex>
+    </form>
   </main>
 </template>

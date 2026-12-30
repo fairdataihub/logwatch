@@ -9,24 +9,27 @@ watchEffect(() => {
 </script>
 
 <template>
-  <main class="flex h-full w-full justify-center">
+  <main class="flex grow items-center justify-center px-4 py-12">
     <div
-      class="mt-20 flex h-max max-w-lg flex-col items-center rounded-lg border bg-white p-6 shadow-xs"
+      class="flex w-full max-w-sm flex-col items-center border border-slate-200 bg-white p-8 text-center"
     >
       <img
-        src="https://www.svgrepo.com/show/219383/login.svg"
-        alt="login"
-        class="my-3 h-20 w-20"
+        src="https://www.svgrepo.com/show/227168/log-wood.svg"
+        alt=""
+        class="h-12 w-12"
       />
 
-      <a href="/login/github" class="py-4">
-        <n-button color="black" size="large">
-          <template #icon>
-            <Icon name="bi:github" />
-          </template>
+      <h1 class="mt-4 text-xl text-slate-900">Sign in to logwatch</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Use your GitHub account to see your logs.
+      </p>
 
-          Sign in with GitHub
-        </n-button>
+      <a
+        href="/login/github"
+        class="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 bg-black text-sm font-medium text-white transition-colors hover:bg-slate-700"
+      >
+        <Icon name="bi:github" size="18" />
+        Sign in with GitHub
       </a>
     </div>
   </main>

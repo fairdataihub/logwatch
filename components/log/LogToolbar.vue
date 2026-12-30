@@ -4,74 +4,86 @@ defineProps<{
   pendingCount: number;
   isLive: boolean;
   searchTerm: string;
+  filterCount: number;
+  filtersOpen: boolean;
 }>();
 
 const emit = defineEmits<{
   "update:searchTerm": [value: string];
+  "update:isLive": [value: boolean];
   flushPending: [];
+  toggleFilters: [];
+  openFilterDrawer: [];
 }>();
 </script>
 
 <template>
-  <div class="sticky top-0 z-10 border-b border-slate-200 bg-white">
-    <!-- Pending flush banner -->
-    <Transition name="banner-fade">
-      <button
-        v-if="pendingCount > 0"
-        @click="emit('flushPending')"
-        class="w-full bg-blue-500 py-1 text-center text-xs font-medium text-white transition-colors hover:bg-blue-600"
+  <div class="relative border-b border-slate-200 bg-white">
+    <div class="flex items-center gap-2 px-4 py-2 sm:gap-3">
+      <!-- Collapses the side panel on wide screens, opens a drawer on small -->
+      <n-button
+        size="small"
+        class="hidden! lg:inline-flex!"
+        :aria-expanded="filtersOpen"
+        @click="emit('toggleFilters')"
       >
-        ▲ {{ pendingCount }} new log{{ pendingCount !== 1 ? "s" : "" }} (click
-        to load)
-      </button>
-    </Transition>
+        <template #icon><Icon name="ph:sliders-horizontal" /></template>
+        {{ filtersOpen ? "Hide filters" : "Show filters" }}
+      </n-button>
+      <n-button
+        size="small"
+        class="lg:hidden!"
+        aria-label="Filters"
+        @click="emit('openFilterDrawer')"
+      >
+        <template #icon><Icon name="ph:sliders-horizontal" /></template>
+        <span v-if="filterCount">{{ filterCount }}</span>
+      </n-button>
 
-    <!-- Toolbar row -->
-    <div class="flex items-center gap-3 px-4 py-2">
       <n-input
         :value="searchTerm"
-        @update:value="emit('update:searchTerm', $event)"
         placeholder="Search messages..."
+        :input-props="{ 'aria-label': 'Search messages' }"
         size="small"
         clearable
-        class="max-w-xs"
+        class="max-w-sm"
+        @update:value="emit('update:searchTerm', $event)"
       >
         <template #prefix>
-          <Icon name="ph:magnifying-glass" size="14" class="text-slate-400" />
+          <Icon name="ph:magnifying-glass" size="14" class="text-slate-500" />
         </template>
       </n-input>
 
-      <div class="ml-auto flex items-center gap-2 text-xs text-slate-500">
-        <Icon name="la:list" size="14" />
-        <span>{{ logCount }} logs</span>
-      </div>
+      <span
+        class="ml-auto hidden text-xs whitespace-nowrap text-slate-600 tabular-nums sm:inline"
+      >
+        {{ logCount }} {{ logCount === 1 ? "log" : "logs" }}
+      </span>
 
-      <n-tag v-if="isLive" round :bordered="false" type="success" size="small">
+      <label
+        class="flex shrink-0 cursor-pointer items-center gap-2 text-sm font-medium"
+        :class="isLive ? 'text-brand-700' : 'text-slate-600'"
+      >
         Live
-        <template #icon>
-          <span
-            class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-green-500"
-          />
-        </template>
-      </n-tag>
+        <n-switch
+          :value="isLive"
+          size="small"
+          aria-label="Live logs"
+          @update:value="emit('update:isLive', $event)"
+        />
+      </label>
     </div>
+
+    <!-- Floats over the list, so that the rows do not jump when it appears -->
+    <Transition name="fade">
+      <button
+        v-if="pendingCount > 0"
+        type="button"
+        class="absolute inset-x-0 top-full z-20 bg-black py-1.5 text-center text-xs font-medium text-white transition-colors hover:bg-slate-700"
+        @click="emit('flushPending')"
+      >
+        Show {{ pendingCount }} new {{ pendingCount === 1 ? "log" : "logs" }}
+      </button>
+    </Transition>
   </div>
 </template>
-
-<style scoped>
-.banner-fade-enter-active,
-.banner-fade-leave-active {
-  transition: all 0.15s ease;
-  overflow: hidden;
-}
-.banner-fade-enter-from,
-.banner-fade-leave-to {
-  opacity: 0;
-  max-height: 0;
-}
-.banner-fade-enter-to,
-.banner-fade-leave-from {
-  opacity: 1;
-  max-height: 40px;
-}
-</style>

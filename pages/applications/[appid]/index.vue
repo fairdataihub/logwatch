@@ -98,12 +98,6 @@ const createChannel = () => {
   });
 };
 
-const copyToClipboard = (text: string) => {
-  navigator.clipboard.writeText(text).then(() => {
-    push.success("Copied to clipboard.");
-  });
-};
-
 // if the `/` key is pressed, focus the search input
 const keypressHandler = (e: KeyboardEvent) => {
   // Leave the key alone while the user is typing in a field
@@ -136,137 +130,149 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="px-3">
-    <div
-      class="flex w-full items-center justify-between bg-white px-6 py-3 pt-6"
-    >
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900">Channels</h1>
-        <p class="text-sm text-slate-600">Manage your channels.</p>
-      </div>
-
-      <n-button color="black" @click="newChannelModal = true">
-        <template #icon>
-          <Icon name="mdi:plus" />
-        </template>
-        Create a new channel
-      </n-button>
-
-      <n-modal v-model:show="newChannelModal" transform-origin="center">
-        <n-card
-          style="width: 600px"
-          title="Create New Channel"
-          :bordered="true"
-          size="huge"
-          aria-modal="true"
-        >
-          <template #header-extra>
-            <n-button @click="newChannelModal = false">
-              <template #icon>
-                <Icon name="mdi:close" />
-              </template>
-            </n-button>
+  <main class="w-full">
+    <PageHeader title="Channels" description="Manage your channels.">
+      <template #actions>
+        <n-button color="black" @click="newChannelModal = true">
+          <template #icon>
+            <Icon name="ph:plus" />
           </template>
+          Create a new channel
+        </n-button>
+      </template>
+    </PageHeader>
 
-          <n-form ref="formRef" :model="formValue" :rules="rules">
-            <n-form-item label="Channel Name" path="name">
-              <n-input
-                v-model:value="formValue.name"
-                placeholder="Staging"
-                maxlength="100"
-                show-count
-                clearable
-                data-1p-ignore
-              />
-            </n-form-item>
+    <div v-if="application?.channels.length" class="px-4 py-4 sm:px-6">
+      <n-input
+        v-model:value="searchTerm"
+        placeholder="Search..."
+        :input-props="{ 'aria-label': 'Search channels' }"
+        size="large"
+        clearable
+      >
+        <template #prefix>
+          <Icon name="ph:magnifying-glass" size="18" class="mr-1" />
+        </template>
+        <template #suffix>
+          <Icon name="iconamoon:sign-division-slash-bold" />
+        </template>
+      </n-input>
+    </div>
 
-            <n-form-item label="Description" path="description">
-              <n-input
-                v-model:value="formValue.description"
-                placeholder="The staging environment for the app"
-                type="textarea"
-                maxlength="256"
-                show-count
-                clearable
-              />
-            </n-form-item>
-          </n-form>
+    <div class="border-t border-slate-200">
+      <EmptyState
+        v-if="!application?.channels.length"
+        title="No channels yet"
+        description="A channel collects logs from one source, such as staging or production."
+      />
 
-          <template #footer>
+      <EmptyState
+        v-else-if="!allChannels?.length"
+        title="No matching channels"
+        :description="`Nothing matches “${searchTerm}”.`"
+      >
+        <n-button size="small" @click="searchTerm = ''">Clear search</n-button>
+      </EmptyState>
+
+      <div v-else class="divide-y divide-slate-200 border-b border-slate-200">
+        <div
+          v-for="channel in allChannels"
+          :key="channel.id"
+          class="group relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-slate-50 sm:px-6"
+        >
+          <div class="min-w-0 flex-1 basis-60">
+            <!-- The link covers the whole row; the controls sit above it -->
+            <NuxtLink
+              :to="`/applications/${application?.id}/channels/${channel.id}`"
+              class="font-medium wrap-break-word text-slate-900 group-hover:text-brand-700 after:absolute after:inset-0"
+            >
+              {{ channel.name }}
+            </NuxtLink>
+
+            <p
+              v-if="channel.description"
+              class="mt-0.5 line-clamp-2 text-sm text-slate-600"
+            >
+              {{ channel.description }}
+            </p>
+          </div>
+
+          <div class="relative flex min-w-0 items-center gap-2">
+            <CopyText :text="channel.id" label="Copy channel ID" />
+
+            <NuxtLink
+              :to="`/applications/${application?.id}/channels/${channel.id}/settings`"
+              :aria-label="`Settings for ${channel.name}`"
+              title="Channel settings"
+              class="flex h-8 w-8 shrink-0 items-center justify-center text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900"
+            >
+              <Icon name="ph:gear-six" size="18" />
+            </NuxtLink>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <n-modal v-model:show="newChannelModal" transform-origin="center">
+      <n-card
+        style="width: 560px; max-width: calc(100vw - 2rem)"
+        title="Create New Channel"
+        :bordered="false"
+        role="dialog"
+        aria-modal="true"
+      >
+        <template #header-extra>
+          <n-button
+            quaternary
+            aria-label="Close"
+            @click="newChannelModal = false"
+          >
+            <template #icon>
+              <Icon name="ph:x" />
+            </template>
+          </n-button>
+        </template>
+
+        <n-form ref="formRef" :model="formValue" :rules="rules">
+          <n-form-item label="Channel Name" path="name">
+            <n-input
+              v-model:value="formValue.name"
+              placeholder="Staging"
+              maxlength="100"
+              show-count
+              clearable
+              data-1p-ignore
+            />
+          </n-form-item>
+
+          <n-form-item label="Description" path="description">
+            <n-input
+              v-model:value="formValue.description"
+              placeholder="The staging environment for the app"
+              type="textarea"
+              maxlength="256"
+              show-count
+              clearable
+            />
+          </n-form-item>
+        </n-form>
+
+        <template #footer>
+          <div class="flex justify-end">
             <n-button
-              type="primary"
-              @click="createChannel"
               color="black"
+              @click="createChannel"
               :loading="submitLoading"
             >
               <template #icon>
-                <Icon name="mdi:plus" />
+                <Icon name="ph:plus" />
               </template>
 
               Create channel
             </n-button>
-          </template>
-        </n-card>
-      </n-modal>
-    </div>
-
-    <n-divider />
-
-    <n-flex vertical class="px-4">
-      <n-input
-        placeholder="Search..."
-        size="large"
-        class="mb-4"
-        v-model:value="searchTerm"
-      >
-        <template #prefix>
-          <Icon name="iconamoon:search-duotone" size="20" class="mr-2" />
+          </div>
         </template>
-        <template #suffix>
-          <n-flex>
-            <Icon name="iconamoon:sign-division-slash-bold" />
-          </n-flex>
-        </template>
-      </n-input>
-
-      <n-card v-for="channel in allChannels || []" :key="channel.id">
-        <n-flex align="center" justify="space-between">
-          <NuxtLink
-            :to="`/applications/${application?.id}/channels/${channel.id}`"
-            class="text-base text-blue-500 transition-all hover:text-blue-600 hover:underline"
-          >
-            {{ channel.name }}
-          </NuxtLink>
-          <n-flex>
-            <n-tooltip trigger="hover">
-              <template #trigger>
-                <n-tag
-                  type="primary"
-                  @click="copyToClipboard(channel.id)"
-                  class="cursor-copy"
-                  >{{ channel.id }}</n-tag
-                >
-              </template>
-              <span> Click to copy channel ID </span>
-            </n-tooltip>
-
-            <NuxtLink
-              :to="`/applications/${application?.id}/channels/${channel.id}/settings`"
-            >
-              <n-button size="small" type="primary">
-                <template #icon>
-                  <Icon name="ic:round-settings" />
-                </template>
-                Settings
-              </n-button>
-            </NuxtLink>
-          </n-flex>
-        </n-flex>
-
-        <p class="min-h-[20px] text-sm text-gray-500">
-          {{ channel.description }}
-        </p>
       </n-card>
-    </n-flex>
+    </n-modal>
   </main>
 </template>

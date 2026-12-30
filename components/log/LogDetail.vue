@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ log: LogEvent }>();
+const props = defineProps<{ log: LogEvent; threadLabel: string }>();
 
 const dayjs = useDayjs();
 const viewMode = ref<"formatted" | "raw">("formatted");
@@ -21,40 +21,43 @@ const viewOptions = [
 
 <template>
   <div
-    class="border-t border-slate-200 bg-slate-50 px-4 py-3 font-mono text-sm"
+    class="relative border-t border-slate-200 bg-white py-4 pr-4 pl-4 font-mono text-[13px]"
   >
-    <div class="mb-3 flex items-center justify-between">
-      <span class="text-xs tracking-wide text-slate-500 uppercase">{{
-        log.level
-      }}</span>
-      <div class="flex items-center gap-3">
-        <div
-          v-if="parsed"
-          class="flex overflow-hidden rounded-sm border border-slate-200 text-xs"
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <span class="text-xs text-slate-500">
+        {{ dayjs(log.created).format("MMMM D, HH:mm:ss.SSS [GMT]Z") }}
+        <template v-if="threadLabel"> · {{ threadLabel }}</template>
+      </span>
+
+      <div
+        v-if="parsed"
+        class="flex overflow-hidden border border-slate-200 text-xs"
+      >
+        <button
+          v-for="opt in viewOptions"
+          :key="opt.value"
+          type="button"
+          :aria-pressed="viewMode === opt.value"
+          class="px-2.5 py-1 transition-colors focus-visible:-outline-offset-2"
+          :class="
+            viewMode === opt.value
+              ? 'bg-slate-200 text-slate-900'
+              : 'text-slate-600 hover:bg-slate-100'
+          "
+          @click="viewMode = opt.value as 'formatted' | 'raw'"
         >
-          <button
-            v-for="opt in viewOptions"
-            :key="opt.value"
-            @click="viewMode = opt.value as 'formatted' | 'raw'"
-            class="px-2 py-0.5 transition-colors"
-            :class="
-              viewMode === opt.value
-                ? 'bg-slate-200 text-slate-700'
-                : 'text-slate-400 hover:text-slate-600'
-            "
-          >
-            {{ opt.label }}
-          </button>
-        </div>
-        <span class="text-xs text-slate-400">
-          {{ dayjs(log.created).format("MMMM DD HH:mm:ss.SSS [GMT]Z") }}
-        </span>
+          {{ opt.label }}
+        </button>
       </div>
     </div>
 
-    <p class="mb-3 text-slate-700">{{ log.message }}</p>
+    <p
+      class="font-mono text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap text-slate-900"
+    >
+      {{ log.message }}
+    </p>
 
-    <template v-if="parsed">
+    <div v-if="parsed" class="mt-3 bg-slate-50 p-3">
       <VueJsonPretty
         v-if="viewMode === 'formatted'"
         :data="parsed"
@@ -66,9 +69,8 @@ const viewOptions = [
       />
       <pre
         v-else
-        class="overflow-x-auto text-xs break-all whitespace-pre-wrap text-slate-700"
+        class="text-xs break-all whitespace-pre-wrap text-slate-700"
         >{{ log.raw }}</pre>
-    </template>
-    <span v-else class="text-xs text-slate-400">No JSON content</span>
+    </div>
   </div>
 </template>

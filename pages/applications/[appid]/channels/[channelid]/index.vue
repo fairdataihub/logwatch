@@ -26,6 +26,13 @@ const searchTerm = ref("");
 const logListEl = ref<HTMLElement | null>(null);
 const newLogIds = ref<Set<number>>(new Set());
 
+// The side panel on wide screens and the drawer on small ones
+const filtersOpen = ref(true);
+const filterDrawerOpen = ref(false);
+const filterCount = computed(
+  () => shownLevels.value.length + shownTypes.value.length,
+);
+
 const threadCodes = [
   "Alpha",
   "Beta",
@@ -67,21 +74,6 @@ const timelinePeriodOptions = [
   { label: "1 hour", value: 3600 },
   { label: "12 hours", value: 43200 },
   { label: "1 day", value: 86400 },
-];
-
-const levelOptions = [
-  { label: "Debug", value: "debug" },
-  { label: "Trace", value: "trace" },
-  { label: "Info", value: "info" },
-  { label: "Warn", value: "warn" },
-  { label: "Error", value: "error" },
-  { label: "Fatal", value: "fatal" },
-  { label: "Time", value: "time" },
-];
-
-const typesOptions = [
-  { label: "Text", value: "text" },
-  { label: "JSON", value: "json" },
 ];
 
 const logsData = ref<LogEvent[]>([]);
@@ -238,6 +230,7 @@ const stopLiveLogs = () => {
  * Uses Math.max across all known IDs to avoid re-fetching already-seen logs.
  */
 const setLiveLogs = (value: boolean) => {
+  shouldGetLiveLogs.value = value;
   stopLiveLogs();
 
   if (!value) {
@@ -258,10 +251,10 @@ const setLiveLogs = (value: boolean) => {
   }, 2000);
 };
 
-const copyToClipboard = (text: string) => {
-  navigator.clipboard.writeText(text).then(() => {
-    push.success("Copied to clipboard.");
-  });
+const clearFilters = () => {
+  shownLevels.value = [];
+  shownTypes.value = [];
+  searchTerm.value = "";
 };
 
 const onLogListScroll = () => {
@@ -284,188 +277,121 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main>
-    <div class="flex w-full items-center justify-between bg-white px-6 py-6">
-      <h1 class="text-3xl font-bold text-gray-900">
+  <main class="flex h-[calc(100dvh-4rem)] flex-col">
+    <!-- Fills the window below the 4rem header; only the log list scrolls -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-slate-200 bg-white px-4 py-5 sm:px-6"
+    >
+      <h1 class="truncate text-slate-900">
         {{ data?.channel.name }}
       </h1>
 
-      <n-flex>
-        <n-tooltip trigger="hover">
-          <template #trigger>
-            <n-tag
-              round
-              :bordered="false"
-              type="primary"
-              @click="copyToClipboard(channelUrl)"
-            >
-              {{ channelUrl }}
-              <template #icon>
-                <Icon name="solar:copy-bold" />
-              </template>
-            </n-tag>
-          </template>
-          <span>Click to copy channel collection endpoint</span>
-        </n-tooltip>
-      </n-flex>
+      <div class="flex max-w-full min-w-0 items-center gap-2">
+        <CopyText
+          v-if="channelUrl"
+          :text="channelUrl"
+          label="Copy channel collection endpoint"
+        />
+        <NuxtLink
+          :to="`/applications/${appid}/channels/${channelid}/settings`"
+          aria-label="Channel settings"
+          title="Channel settings"
+          class="flex h-8 w-8 shrink-0 items-center justify-center text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+        >
+          <Icon name="ph:gear-six" size="18" />
+        </NuxtLink>
+      </div>
     </div>
 
-    <div class="h-full border-t">
-      <n-layout has-sider>
-        <n-layout-sider
-          bordered
-          content-style="padding: 10px 16px 24px 16px"
-          show-trigger="arrow-circle"
-          :width="200"
-        >
-          <n-collapse
-            :default-expanded-names="[
-              'Timeline',
-              'Live',
-              'Level',
-              'Limit',
-              'Type',
-            ]"
-            :trigger-areas="['main', 'arrow']"
-          >
-            <n-collapse-item title="Live" name="Live">
-              <n-switch
-                v-model:value="shouldGetLiveLogs"
-                size="large"
-                @update:value="setLiveLogs"
-                :loading="liveLogsLoading"
-              >
-                <template #icon>
-                  <Icon name="meteocons:lightning-bolt-fill" />
-                </template>
-              </n-switch>
-            </n-collapse-item>
+    <div class="flex min-h-0 flex-1">
+      <aside
+        v-show="filtersOpen"
+        aria-label="Filters"
+        class="hidden w-56 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-4 lg:block"
+      >
+        <LogFilters
+          v-model:limit="logLimit"
+          v-model:levels="shownLevels"
+          v-model:types="shownTypes"
+          :logs="logsData"
+          :loading="loading"
+          :is-live="shouldGetLiveLogs"
+          :timeline-period="timelinePeriod"
+          :timeline-options="timelinePeriodOptions"
+          :limit-options="logLimitOptions"
+          @update:timeline-period="onTimelinePeriodChange"
+        />
+      </aside>
 
-            <n-collapse-item title="Timeline" name="Timeline">
-              <n-select
-                v-model:value="timelinePeriod"
-                :options="timelinePeriodOptions"
-                :on-update:value="onTimelinePeriodChange"
-                :loading="loading"
-              />
-            </n-collapse-item>
-
-            <n-collapse-item title="Limit" name="Limit">
-              <n-select
-                v-model:value="logLimit"
-                :options="logLimitOptions"
-                :disabled="!shouldGetLiveLogs"
-              />
-            </n-collapse-item>
-
-            <n-collapse-item title="Level" name="Level">
-              <n-checkbox-group v-model:value="shownLevels">
-                <n-flex vertical>
-                  <n-checkbox
-                    v-for="level in levelOptions"
-                    :key="level.value"
-                    :value="level.value"
-                  >
-                    {{ level.label }}
-                  </n-checkbox>
-                </n-flex>
-              </n-checkbox-group>
-
-              <template #header-extra>
-                <div class="h-[28px] w-[62px]">
-                  <n-button
-                    quaternary
-                    round
-                    size="small"
-                    @click="shownLevels = []"
-                    v-show="shownLevels.length > 0"
-                  >
-                    <template #icon>
-                      <Icon name="lets-icons:close-ring" />
-                    </template>
-                    <span>{{ shownLevels.length }}</span>
-                  </n-button>
-                </div>
-              </template>
-            </n-collapse-item>
-
-            <n-collapse-item title="Type" name="Type">
-              <n-checkbox-group v-model:value="shownTypes">
-                <n-flex vertical>
-                  <n-checkbox
-                    v-for="type in typesOptions"
-                    :key="type.value"
-                    :value="type.value"
-                  >
-                    {{ type.label }}
-                  </n-checkbox>
-                </n-flex>
-              </n-checkbox-group>
-
-              <template #header-extra>
-                <div class="h-[28px] w-[62px]">
-                  <n-button
-                    quaternary
-                    round
-                    size="small"
-                    @click="shownTypes = []"
-                    v-show="shownTypes.length > 0"
-                  >
-                    <template #icon>
-                      <Icon name="lets-icons:close-ring" />
-                    </template>
-                    <span>{{ shownTypes.length }}</span>
-                  </n-button>
-                </div>
-              </template>
-            </n-collapse-item>
-          </n-collapse>
-        </n-layout-sider>
-
-        <n-layout>
-          <LogToolbar
-            :log-count="filteredLogsData.length"
-            :pending-count="pendingLogs.length"
+      <n-drawer v-model:show="filterDrawerOpen" placement="left" :width="280">
+        <n-drawer-content title="Filters" closable>
+          <LogFilters
+            v-model:limit="logLimit"
+            v-model:levels="shownLevels"
+            v-model:types="shownTypes"
+            :logs="logsData"
+            :loading="loading"
             :is-live="shouldGetLiveLogs"
-            v-model:searchTerm="searchTerm"
-            @flush-pending="flushPendingLogs"
+            :timeline-period="timelinePeriod"
+            :timeline-options="timelinePeriodOptions"
+            :limit-options="logLimitOptions"
+            @update:timeline-period="onTimelinePeriodChange"
           />
-          <n-layout-content>
-            <n-spin :show="loading">
-              <div
-                ref="logListEl"
-                class="overflow-y-auto"
-                style="height: calc(100vh - 165px)"
+        </n-drawer-content>
+      </n-drawer>
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <LogToolbar
+          v-model:search-term="searchTerm"
+          :log-count="filteredLogsData.length"
+          :pending-count="pendingLogs.length"
+          :is-live="shouldGetLiveLogs"
+          :filter-count="filterCount"
+          :filters-open="filtersOpen"
+          @update:is-live="setLiveLogs"
+          @flush-pending="flushPendingLogs"
+          @toggle-filters="filtersOpen = !filtersOpen"
+          @open-filter-drawer="filterDrawerOpen = true"
+        />
+
+        <n-spin :show="loading" class="min-h-0 flex-1" content-class="h-full">
+          <div ref="logListEl" class="h-full overflow-y-auto bg-white">
+            <div
+              class="log-grid sticky top-0 z-10 border-b border-slate-200 bg-slate-50 py-2 pr-3 pl-4 text-xs font-medium text-slate-600"
+            >
+              <span>Time</span>
+              <span>Level</span>
+              <span>Message</span>
+              <span class="hidden md:block">Thread</span>
+              <span class="hidden md:block">Type</span>
+            </div>
+
+            <LogRow
+              v-for="log in filteredLogsData"
+              :key="log.id"
+              :log="log"
+              :thread-label="threadMap[log.thread] || ''"
+              :is-new="newLogIds.has(log.id)"
+            />
+
+            <template v-if="filteredLogsData.length === 0 && !loading">
+              <EmptyState
+                v-if="logsData.length > 0"
+                title="No logs match your filters"
               >
-                <div
-                  class="sticky top-0 z-10 grid items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs font-semibold tracking-wider text-slate-400 uppercase"
-                  style="grid-template-columns: 20px 90px 52px 1fr auto 20px"
-                >
-                  <div />
-                  <span>Time</span>
-                  <span>Level</span>
-                  <span>Message</span>
-                  <span>Thread</span>
-                  <div />
-                </div>
-                <LogRow
-                  v-for="log in filteredLogsData"
-                  :key="log.id"
-                  :log="log"
-                  :thread-label="threadMap[log.thread] || ''"
-                  :is-new="newLogIds.has(log.id)"
-                />
-                <div
-                  v-if="filteredLogsData.length === 0 && !loading"
-                  class="py-16 text-center text-sm text-slate-400"
-                >
-                  No logs to display
-                </div>
-              </div>
-            </n-spin>
-          </n-layout-content>
-        </n-layout>
-      </n-layout>
+                <n-button size="small" @click="clearFilters">
+                  Clear filters
+                </n-button>
+              </EmptyState>
+              <EmptyState
+                v-else
+                title="No logs in this time range"
+                description="Pick a longer time range, or turn on Live to wait for new logs."
+              />
+            </template>
+          </div>
+        </n-spin>
+      </div>
     </div>
   </main>
 </template>

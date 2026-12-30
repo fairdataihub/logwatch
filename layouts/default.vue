@@ -2,6 +2,7 @@
 const devMode = process.env.NODE_ENV === "development";
 
 const route = useRoute();
+const user = useUser();
 
 const appid = ref<string | null>(null);
 const channelid = ref<string | null>(null);
@@ -60,128 +61,134 @@ const updateChannelRoute = (value: string) => {
 
 <template>
   <div
-    class="relative mx-auto flex h-full min-h-screen w-full flex-col"
+    class="relative flex min-h-dvh w-full flex-col"
     :class="{ 'debug-screens': devMode }"
   >
-    <div class="relative z-20 mx-auto w-full border-b px-5">
-      <header class="mb-2 flex items-center justify-between pt-4 pb-2">
-        <nav class="items-center">
-          <n-flex>
+    <header
+      class="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        class="flex min-w-0 items-center gap-1 sm:gap-2"
+      >
+        <NuxtLink
+          to="/"
+          aria-label="logwatch home"
+          class="inline-flex shrink-0 items-center gap-2"
+        >
+          <img
+            src="https://www.svgrepo.com/show/227168/log-wood.svg"
+            alt=""
+            class="h-8 w-8"
+          />
+
+          <span
+            class="text-xl font-bold text-slate-900"
+            :class="{ 'hidden sm:inline': appid }"
+          >
+            logwatch
+          </span>
+        </NuxtLink>
+
+        <template v-if="appid">
+          <svg
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="1"
+            viewBox="0 0 24 24"
+            class="h-7 w-7 shrink-0 text-slate-300"
+          >
+            <path d="M16.88 3.549L7.12 20.451" />
+          </svg>
+
+          <n-popselect
+            v-model:value="appid"
+            :options="allApplications"
+            scrollable
+            @update:value="updateAppRoute"
+          >
             <NuxtLink
-              href="/"
-              aria-label="logo"
-              class="inline-flex items-center gap-2.5"
+              :to="`/applications/${appid}`"
+              class="flex min-w-0 items-center gap-1 font-medium transition-colors hover:text-black"
+              :class="channelid ? 'text-slate-600' : 'text-slate-900'"
             >
-              <img
-                src="https://www.svgrepo.com/show/227168/log-wood.svg"
-                alt="logwatch"
-                class="h-8 w-8"
+              <span class="truncate">
+                {{ selectedApplication?.label ?? "Unknown application" }}
+              </span>
+              <Icon
+                name="ph:caret-up-down"
+                size="14"
+                class="shrink-0 text-slate-400"
               />
-
-              <span class="text-xl font-bold"> logwatch </span>
             </NuxtLink>
+          </n-popselect>
+        </template>
 
-            <TransitionFade>
-              <n-flex v-if="appid">
-                <svg
-                  fill="none"
-                  shape-rendering="geometricPrecision"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1"
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  class="h-8 w-8 text-slate-300"
-                >
-                  <path d="M16.88 3.549L7.12 20.451"></path>
-                </svg>
-
-                <n-popselect
-                  v-model:value="appid"
-                  :options="allApplications"
-                  @update:value="updateAppRoute"
-                >
-                  <NuxtLink
-                    :href="`/applications/${appid}`"
-                    class="flex items-center font-medium transition-all hover:text-slate-700"
-                  >
-                    {{
-                      selectedApplication
-                        ? selectedApplication.label
-                        : "Unknown Application"
-                    }}
-                  </NuxtLink>
-                </n-popselect>
-              </n-flex>
-            </TransitionFade>
-
-            <TransitionFade>
-              <n-flex v-if="channelid">
-                <svg
-                  fill="none"
-                  shape-rendering="geometricPrecision"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1"
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  class="h-8 w-8 text-slate-300"
-                >
-                  <path d="M16.88 3.549L7.12 20.451"></path>
-                </svg>
-
-                <n-popselect
-                  v-model:value="channelid"
-                  :options="allChannels"
-                  v-if="channelid"
-                  @update:value="updateChannelRoute"
-                >
-                  <NuxtLink
-                    :href="`/applications/${appid}/channels/${channelid}`"
-                    class="flex items-center font-medium transition-all hover:text-slate-700"
-                  >
-                    {{
-                      selectedChannel
-                        ? selectedChannel.label
-                        : "Unknown Channel"
-                    }}
-                  </NuxtLink>
-                </n-popselect>
-              </n-flex>
-            </TransitionFade>
-          </n-flex>
-        </nav>
-
-        <nav class="hidden items-center gap-4 lg:flex">
-          <NuxtLink
-            href="/applications"
-            class="font-medium transition-all hover:text-slate-700"
+        <template v-if="appid && channelid">
+          <svg
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="1"
+            viewBox="0 0 24 24"
+            class="h-7 w-7 shrink-0 text-slate-300"
           >
-            Applications
-          </NuxtLink>
+            <path d="M16.88 3.549L7.12 20.451" />
+          </svg>
 
-          <NuxtLink
-            href="https://github.com/megasanjay/logwatch"
-            class="font-medium transition-all hover:text-slate-700"
+          <n-popselect
+            v-model:value="channelid"
+            :options="allChannels"
+            scrollable
+            @update:value="updateChannelRoute"
           >
-            <div class="flex items-center">
-              GitHub
-              <Icon name="gridicons:external" size="15" class="ml-1" />
-            </div>
-          </NuxtLink>
+            <NuxtLink
+              :to="`/applications/${appid}/channels/${channelid}`"
+              class="flex min-w-0 items-center gap-1 font-medium text-slate-900 transition-colors hover:text-black"
+            >
+              <span class="truncate">
+                {{ selectedChannel?.label ?? "Unknown channel" }}
+              </span>
+              <Icon
+                name="ph:caret-up-down"
+                size="14"
+                class="shrink-0 text-slate-400"
+              />
+            </NuxtLink>
+          </n-popselect>
+        </template>
+      </nav>
 
-          <div>
-            <ProfileStatus />
-          </div>
-        </nav>
-      </header>
-    </div>
+      <nav
+        aria-label="Main"
+        class="flex shrink-0 items-center gap-4 font-medium text-slate-700"
+      >
+        <NuxtLink
+          v-if="user"
+          to="/applications"
+          class="hidden transition-colors hover:text-black md:inline"
+          exact-active-class="text-slate-900"
+        >
+          Applications
+        </NuxtLink>
 
-    <div class="relative z-10 grow">
+        <NuxtLink
+          to="https://github.com/megasanjay/logwatch"
+          target="_blank"
+          class="hidden items-center gap-1 transition-colors hover:text-black md:inline-flex"
+        >
+          GitHub
+          <Icon name="ph:arrow-up-right" size="14" />
+        </NuxtLink>
+
+        <ProfileStatus />
+      </nav>
+    </header>
+
+    <div class="relative z-10 flex grow flex-col">
       <slot />
     </div>
   </div>

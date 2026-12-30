@@ -6,27 +6,30 @@ const user = useUser();
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-xl p-4">
-    <n-flex vertical>
-      <h1>Profile</h1>
+  <main class="w-full">
+    <PageHeader
+      title="Profile"
+      description="This is all the information we know about you."
+    />
 
-      <p>This is all the information we know about you.</p>
-    </n-flex>
+    <dl class="divide-y divide-slate-200 border-b border-slate-200">
+      <div class="grid grid-cols-[10rem_1fr] gap-4 px-4 py-4 sm:px-6">
+        <dt class="text-slate-600">GitHub username</dt>
+        <dd>
+          <NuxtLink
+            :to="`https://github.com/${user?.username}`"
+            target="_blank"
+            class="font-medium text-brand-600 hover:underline"
+          >
+            {{ user?.username }}
+          </NuxtLink>
+        </dd>
+      </div>
 
-    <n-divider />
-
-    <n-flex vertical size="large">
-      <n-card title="GitHub Username">
-        <NuxtLink :to="`https://github.com/${user?.username}`" target="_blank">
-          {{ user?.username }}
-        </NuxtLink>
-      </n-card>
-
-      <n-card title="GitHub ID">
-        <p class="m-0">
-          {{ user?.githubId }}
-        </p>
-      </n-card>
-    </n-flex>
-  </section>
+      <div class="grid grid-cols-[10rem_1fr] gap-4 px-4 py-4 sm:px-6">
+        <dt class="text-slate-600">GitHub ID</dt>
+        <dd class="font-mono text-slate-900">{{ user?.githubId }}</dd>
+      </div>
+    </dl>
+  </main>
 </template>

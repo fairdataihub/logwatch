@@ -39,37 +39,42 @@ if (props.error) {
 </script>
 
 <template>
-  <NuxtLayout name="default">
-    <main
-      class="grid place-items-center px-6 text-center text-lg text-slate-700 lg:px-8"
-    >
-      <img
-        src="/assets/images/404.svg"
-        alt="Page not found"
-        class="mx-auto w-96"
-      />
+  <!-- Replaces app.vue, so it has to bring the theme itself -->
+  <NaiveConfig>
+    <NuxtLayout name="default">
+      <main
+        class="flex grow flex-col items-center justify-center px-6 py-12 text-center"
+      >
+        <img src="/assets/images/404.svg" alt="" class="w-72 max-w-full" />
 
-      <h1 class="mt-4 text-2xl font-bold">
-        {{ error.statusCode }}
-      </h1>
+        <p class="mt-4 font-mono text-sm text-slate-500">
+          {{ error.statusCode }}
+        </p>
 
-      <n-flex vertical size="large">
-        <n-flex vertical size="large">
-          <h1 class="text-5xl font-bold" v-if="showNotAuthorizedError">
-            You are not authorized to view this page
-          </h1>
-          <h1 class="text-5xl font-bold" v-else>Something went wrong</h1>
+        <h1 class="mt-1 text-slate-900">
+          {{
+            showNotAuthorizedError
+              ? "You are not authorized to view this page"
+              : "Something went wrong"
+          }}
+        </h1>
 
-          <p class="text-lg" v-if="showNotAuthorizedError">
-            You are not authorized to view this page. Please contact the
-            administrator.
-          </p>
-          <p class="text-lg" v-else>
-            The page you are looking for might have been removed or is
-            temporarily unavailable.
-          </p>
-        </n-flex>
-      </n-flex>
-    </main>
-  </NuxtLayout>
+        <p class="mt-2 max-w-md text-slate-600">
+          {{
+            showNotAuthorizedError
+              ? "Please contact the administrator."
+              : "The page you are looking for might have been removed or is temporarily unavailable."
+          }}
+        </p>
+
+        <n-button
+          color="black"
+          class="mt-6"
+          @click="clearError({ redirect: '/' })"
+        >
+          Back to home
+        </n-button>
+      </main>
+    </NuxtLayout>
+  </NaiveConfig>
 </template>

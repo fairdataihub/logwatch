@@ -16,6 +16,14 @@
     "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-primary: var(--font-inter);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Keep in sync with naiveui.themeConfig in nuxt.config.ts */
+  --color-brand-50: #eef8f5;
+  --color-brand-100: #d5eee6;
+  --color-brand-500: #1e8b71;
+  --color-brand-600: #187a63;
+  --color-brand-700: #136250;
 
   --animate-float-item: float 5s ease-in-out infinite;
   --animate-float-opposite: float-diff 4s ease-in-out infinite;
@@ -48,7 +56,7 @@
   ::after,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200);
+    border-color: var(--color-slate-200);
   }
 
   button:not(:disabled),
@@ -72,7 +80,7 @@ body {
   margin: 0px;
   padding: 0px;
   overflow: auto;
-  @apply bg-slate-50;
+  @apply bg-white;
   @apply text-slate-700;
 }
 
@@ -101,22 +109,22 @@ body {
 
   h1,
   .h1 {
-    @apply font-inter text-2xl font-bold md:text-3xl;
+    @apply font-inter text-3xl font-bold;
   }
 
   h2,
   .h2 {
-    @apply font-inter text-xl font-bold md:text-2xl;
+    @apply font-inter text-xl font-semibold tracking-tight;
   }
 
   h3,
   .h3 {
-    @apply font-inter text-lg font-bold md:text-xl;
+    @apply font-inter text-lg font-semibold;
   }
 
   h4,
   .h4 {
-    @apply font-inter text-base font-bold md:text-lg;
+    @apply font-inter text-base font-semibold;
   }
 
   p {
@@ -139,18 +147,9 @@ body {
 
   /* #region  /**=========== Scrollbar =========== */
 
-  *::-webkit-scrollbar {
-    width: 11px;
-  }
-
-  *::-webkit-scrollbar-track {
-    background: #ffffff;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    background-color: #919191;
-    border-radius: 15px;
-    border: 3px solid #ffffff;
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate-300) transparent;
   }
 
   /* #endregion  /**======== Scrollbar =========== */
@@ -218,44 +217,64 @@ body {
 
 /* #region  Page Transitions  */
 .page-enter-active,
-.page-leave-active {
-  transition: all 0.4s;
-}
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
-  filter: blur(1rem);
-}
-
-/* #endregion  Page Transitions  */
-
-/* #region  Layout Transitions  */
+.page-leave-active,
 .layout-enter-active,
-.layout-leave-active {
-  transition: all 0.4s;
-}
-
-.layout-enter-from,
-.layout-leave-to {
-  opacity: 0;
-}
-
-/* #endregion  Layout Transitions  */
-
-/* #region  Component Transitions  */
+.layout-leave-active,
 .fade-enter-active,
 .fade-leave-active {
-  opacity: 0;
-  filter: blur(1rem);
-  transition: all 0.25s;
+  transition: opacity 0.12s ease;
 }
 
+.page-enter-from,
+.page-leave-to,
+.layout-enter-from,
+.layout-leave-to,
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
 }
 
-/* #endregion  Component Transitions  */
+/* #endregion  Page Transitions  */
+
+/* #region  Log list  */
+
+/* Shared by the header and every row, so that the columns line up */
+.log-grid {
+  display: grid;
+  align-items: center;
+  column-gap: 0.75rem;
+  grid-template-columns: 5.75rem 3rem minmax(0, 1fr) 1rem;
+}
+
+@media (width >= 48rem) {
+  .log-grid {
+    grid-template-columns: 5.75rem 3rem minmax(0, 1fr) 7rem 2.5rem 1rem;
+  }
+}
+
+/* #endregion  Log list  */
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+/* Naive UI fields draw their own focus ring */
+.n-input :focus-visible,
+.n-base-selection :focus-visible,
+.n-base-selection:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 .loader {
   width: 48px;

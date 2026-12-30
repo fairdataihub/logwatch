@@ -1,12 +1,12 @@
 <template>
-  <NaiveConfig :theme-config="themeConfig">
+  <NaiveConfig>
     <Notivue v-slot="item">
       <NotivueSwipe :item="item">
         <Notifications :item="item" :theme="pastelTheme" />
       </NotivueSwipe>
     </Notivue>
 
-    <NuxtLoadingIndicator color="#be185d" :height="5" />
+    <NuxtLoadingIndicator color="#187a63" :height="3" />
 
     <NuxtLayout>
       <NuxtPage />
@@ -16,23 +16,6 @@
 
 <script setup lang="ts">
 import { pastelTheme } from "notivue";
-
-const themeConfig = {
-  dark: {}, // Theme options applied on dark mode
-  light: {}, // Theme options applied on light mode
-  mobile: {}, // Theme options applied on mobile only
-  mobileOrTablet: {}, // Theme options applied on mobile and tablet
-  shared: {
-    common: {
-      primaryColor: "#1e8b71",
-      primaryColorHover: "#26ae8d",
-      primaryColorPressed: "#229d7f",
-    },
-    Tree: {
-      fontSize: "17px",
-    },
-  }, // Common theme options
-};
 
 useHead({
   title: "logwatch",

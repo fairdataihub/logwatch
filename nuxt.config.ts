@@ -58,7 +58,8 @@ export default defineNuxtConfig({
       "@nuxtjs/google-fonts",
       {
         families: {
-          Inter: true,
+          Inter: [400, 500, 600, 700],
+          "JetBrains Mono": [400, 500, 600],
         },
       },
     ],
@@ -69,6 +70,36 @@ export default defineNuxtConfig({
   routeRules: {
     "/api/log/**": {
       cors: true,
+    },
+  },
+
+  naiveui: {
+    themeConfig: {
+      shared: {
+        common: {
+          fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+          fontFamilyMono: "'JetBrains Mono', ui-monospace, monospace",
+          fontWeightStrong: "600",
+          borderRadius: "0",
+          borderRadiusSmall: "0",
+          bodyColor: "#ffffff",
+          textColorBase: "#0f172a",
+          textColor1: "#0f172a",
+          textColor2: "#334155",
+          textColor3: "#64748b",
+          placeholderColor: "#64748b",
+          borderColor: "#cbd5e1",
+          dividerColor: "#e2e8f0",
+          // Keep in sync with --color-brand-* in assets/css/tailwind.css
+          primaryColor: "#187a63",
+          primaryColorHover: "#1e8b71",
+          primaryColorPressed: "#136250",
+          primaryColorSuppl: "#1e8b71",
+        },
+        Button: {
+          fontWeight: "500",
+        },
+      },
     },
   },
 
