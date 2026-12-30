@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export default defineEventHandler(async (event) => {
-  const user = protectRoute(event);
+  protectRoute(event);
 
   const { appid } = event.context.params as { appid: string };
 
@@ -31,6 +31,17 @@ export default defineEventHandler(async (event) => {
     throw createError({
       message: "The provided parameters are invalid",
       statusCode: 400,
+    });
+  }
+
+  const application = await prisma.application.findUnique({
+    where: { id: appid },
+  });
+
+  if (!application) {
+    throw createError({
+      message: "Application not found",
+      statusCode: 404,
     });
   }
 

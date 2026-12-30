@@ -71,6 +71,9 @@ const createChannel = () => {
               };
             }
 
+            // The breadcrumbs in the layout list the channels too
+            refreshNuxtData("applications");
+
             push.success("Channel created successfully.");
 
             newChannelModal.value = false;
@@ -103,6 +106,14 @@ const copyToClipboard = (text: string) => {
 
 // if the `/` key is pressed, focus the search input
 const keypressHandler = (e: KeyboardEvent) => {
+  // Leave the key alone while the user is typing in a field
+  if (
+    e.target instanceof HTMLInputElement ||
+    e.target instanceof HTMLTextAreaElement
+  ) {
+    return;
+  }
+
   if (e.key === "/") {
     e.preventDefault();
     const searchInput = document.querySelector(

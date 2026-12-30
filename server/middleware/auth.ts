@@ -13,8 +13,8 @@ export default defineEventHandler(async (event) => {
     ) {
       // Check if in the /log api endpoint
       if (
-        event.node.req.url?.startsWith("/api/log") ||
-        event.node.req.url?.startsWith("/api/vercel")
+        event.node.req.url?.startsWith("/api/log/") ||
+        event.node.req.url?.startsWith("/api/vercel/")
       ) {
         return;
       }

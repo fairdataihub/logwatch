@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export default defineEventHandler(async (event) => {
-  const user = protectRoute(event);
+  protectRoute(event);
 
   const { appid, channelid } = event.context.params as {
     appid: string;
@@ -40,6 +40,7 @@ export default defineEventHandler(async (event) => {
   const channel = await prisma.channel.findFirst({
     where: {
       id: channelid,
+      application_id: appid,
     },
   });
 
@@ -62,6 +63,6 @@ export default defineEventHandler(async (event) => {
 
   return {
     statusCode: 201,
-    channel,
+    channel: updatedChannel,
   };
 });

@@ -1,5 +1,5 @@
 export default defineEventHandler(async (event) => {
-  const user = protectRoute(event);
+  protectRoute(event);
 
   // Get the user's applications
   const applications = await prisma.application.findMany({
@@ -9,9 +9,7 @@ export default defineEventHandler(async (event) => {
       description: true,
       channels: true,
     },
-    // where: {
-    //   user_id: user.id,
-    // },
+    // Applications are shared: every signed-in user can see all of them
   });
 
   return applications || [];

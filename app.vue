@@ -16,7 +16,6 @@
 
 <script setup lang="ts">
 import { pastelTheme } from "notivue";
-import { faker } from "@faker-js/faker";
 
 const themeConfig = {
   dark: {}, // Theme options applied on dark mode
@@ -98,9 +97,16 @@ useSeoMeta({
   twitterCard: "summary_large_image",
 });
 
-onMounted(() => {
+let demoLogsInterval: ReturnType<typeof setInterval> | undefined;
+
+onMounted(async () => {
+  // Demo events are for local development only
+  if (!import.meta.dev) return;
+
+  const { faker } = await import("@faker-js/faker");
+
   // Set an interval to log events for the app
-  setInterval(async () => {
+  demoLogsInterval = setInterval(async () => {
     // Log an event on a random chance
     if (Math.random() < 0.75) {
       return;
@@ -147,4 +153,6 @@ onMounted(() => {
     });
   }, 4000);
 });
+
+onUnmounted(() => clearInterval(demoLogsInterval));
 </script>

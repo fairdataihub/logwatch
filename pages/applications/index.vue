@@ -18,6 +18,7 @@ const rules = {
 };
 
 const { data: applications, error } = await useFetch("/api/applications", {
+  key: "applications",
   headers: useRequestHeaders(["cookie"]),
 });
 

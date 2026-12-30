@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
       message: z.string().optional(),
       raw: z.string().optional(),
       type: z.union([z.literal("json"), z.literal("text")]).optional(),
-      thread: z.number().optional(),
+      thread: z.int32().optional(),
     })
     .strict();
 
@@ -45,13 +45,25 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  const channel = await prisma.channel.findUnique({
+    select: { id: true },
+    where: { id: channelid },
+  });
+
+  if (!channel) {
+    throw createError({
+      message: "Channel not found",
+      statusCode: 404,
+    });
+  }
+
   const log = await prisma.log.create({
     data: {
       level: parsedBody.data.level || "info",
       message: parsedBody.data.message || "",
       raw: parsedBody.data.raw || null,
       type: parsedBody.data.type || "text",
-      thread: parsedBody.data.thread || -1,
+      thread: parsedBody.data.thread ?? -1,
       channel_id: channelid,
     },
   });

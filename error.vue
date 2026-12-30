@@ -34,8 +34,6 @@ if (props.error) {
     push.error({
       title: "Something went wrong",
     });
-
-    throw new Error("Failed to fetch details from the database");
   }
 }
 </script>

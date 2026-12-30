@@ -79,28 +79,28 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  parsedBody.data.map(async (l) => {
-    const level = l.level || "info";
-    const raw = JSON.stringify(l) || "{}";
-    const message = l.message || "...";
+  const channel = await prisma.channel.findUnique({
+    select: { id: true },
+    where: { id: channelid },
+  });
 
-    const log = await prisma.log.create({
-      data: {
-        level,
-        message,
-        type: "json",
-        raw,
-        thread: -1,
-        channel_id: channelid,
-      },
+  if (!channel) {
+    throw createError({
+      message: "Channel not found",
+      statusCode: 404,
     });
+  }
 
-    if (!log) {
-      throw createError({
-        message: "An error occurred while creating the log",
-        statusCode: 500,
-      });
-    }
+  await prisma.log.createMany({
+    data: parsedBody.data.map((l) => ({
+      // Vercel sends "warning", the rest of the app uses "warn"
+      level: l.level === "warning" ? "warn" : l.level || "info",
+      message: l.message || "...",
+      type: "json",
+      raw: JSON.stringify(l),
+      thread: -1,
+      channel_id: channelid,
+    })),
   });
 
   // Return a 201 status code

@@ -6,32 +6,23 @@ const route = useRoute();
 const appid = ref<string | null>(null);
 const channelid = ref<string | null>(null);
 
-const allApplications = ref<
-  {
-    label: string;
-    value: string;
-  }[]
->([]);
-
-const allChannels = ref<
-  {
-    label: string;
-    value: string;
-  }[]
->([]);
-
-const { data: applications, error } = await useFetch("/api/applications", {
+const { data: applications } = await useFetch("/api/applications", {
+  key: "applications",
   headers: useRequestHeaders(["cookie"]),
 });
 
-if (applications.value) {
-  allApplications.value = applications.value.map((app) => {
-    return {
-      label: app.name,
-      value: app.id,
-    };
-  });
-}
+const allApplications = computed(() =>
+  (applications.value ?? []).map((app) => ({ label: app.name, value: app.id })),
+);
+
+const allChannels = computed(() => {
+  const app = applications.value?.find((app) => app.id === appid.value);
+
+  return (app?.channels ?? []).map((channel) => ({
+    label: channel.name,
+    value: channel.id,
+  }));
+});
 
 const selectedApplication = computed(() => {
   return allApplications.value.find((app) => app.value === appid.value);
@@ -41,30 +32,10 @@ const selectedChannel = computed(() => {
   return allChannels.value.find((channel) => channel.value === channelid.value);
 });
 
+// Follow the route, clearing the breadcrumbs when leaving an app or channel
 watchEffect(() => {
-  const aid = route.params.appid as string;
-  const cid = route.params.channelid as string;
-
-  if (aid) {
-    appid.value = aid;
-  }
-
-  if (cid) {
-    channelid.value = cid;
-
-    if (applications.value) {
-      const app = applications.value.find((app) => app.id === aid);
-
-      if (app) {
-        allChannels.value = app.channels.map((channel) => {
-          return {
-            label: channel.name,
-            value: channel.id,
-          };
-        });
-      }
-    }
-  }
+  appid.value = (route.params.appid as string) || null;
+  channelid.value = (route.params.channelid as string) || null;
 });
 
 const updateAppRoute = (value: string) => {

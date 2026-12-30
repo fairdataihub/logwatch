@@ -1,5 +1,5 @@
 export default defineEventHandler(async (event) => {
-  const user = protectRoute(event);
+  protectRoute(event);
 
   const { appid } = event.context.params as { appid: string };
 

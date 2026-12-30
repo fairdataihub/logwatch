@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 
 export default defineEventHandler(async (event) => {
-  const user = protectRoute(event);
+  protectRoute(event);
 
   const { appid, channelid } = event.context.params as {
     appid: string;
@@ -10,7 +10,14 @@ export default defineEventHandler(async (event) => {
 
   const query = getQuery(event);
 
-  const period = (query.period as number) || 300;
+  const period = Number(query.period ?? 300);
+
+  if (!Number.isFinite(period) || period <= 0) {
+    throw createError({
+      message: "The provided period is invalid",
+      statusCode: 400,
+    });
+  }
 
   const channel = await prisma.channel.findFirst({
     include: {
@@ -18,6 +25,7 @@ export default defineEventHandler(async (event) => {
     },
     where: {
       id: channelid,
+      application_id: appid,
     },
   });
 
@@ -47,9 +55,7 @@ export default defineEventHandler(async (event) => {
       },
     },
     take: 1200, // Enforce a limit of 1200 logs for performance reasons
-    orderBy: {
-      created: "desc",
-    },
+    orderBy: [{ created: "desc" }, { id: "desc" }],
   });
 
   return {

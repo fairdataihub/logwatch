@@ -125,11 +125,9 @@ export default defineEventHandler(async (event) => {
     );
     return sendRedirect(event, "/");
   } catch (e) {
-    if (e === "User is not authorized to access this platform") {
-      throw createError({
-        status: 403,
-        statusMessage: "User is not authorized to access this platform",
-      });
+    // Errors created above (e.g. the 403s) already have the right status
+    if (isError(e)) {
+      throw e;
     }
 
     // the specific error message depends on the provider
@@ -141,7 +139,8 @@ export default defineEventHandler(async (event) => {
     }
 
     throw createError({
-      message: (e as any) ?? "An error occurred",
+      message: "An error occurred",
+      cause: e,
       status: 500,
     });
   }

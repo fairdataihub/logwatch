@@ -1,13 +1,9 @@
 <script setup lang="ts">
-import { faker } from "@faker-js/faker";
-
 definePageMeta({
   middleware: ["protected"],
 });
 
 const route = useRoute();
-
-const dayjs = useDayjs();
 
 const { appid, channelid } = route.params as {
   appid: string;
@@ -30,7 +26,7 @@ const searchTerm = ref("");
 const logListEl = ref<HTMLElement | null>(null);
 const newLogIds = ref<Set<number>>(new Set());
 
-const threadCodes = faker.helpers.shuffle([
+const threadCodes = [
   "Alpha",
   "Beta",
   "Charlie",
@@ -57,7 +53,7 @@ const threadCodes = faker.helpers.shuffle([
   "X-Ray",
   "Yankee",
   "Zulu",
-]);
+];
 
 const liveLogsInterval = ref<NodeJS.Timeout | null>(null);
 
@@ -90,6 +86,19 @@ const typesOptions = [
 
 const logsData = ref<LogEvent[]>([]);
 
+/** Assigns a human-readable label (e.g. "Alpha [1]") to any thread ID not yet tracked. */
+const updateThreadMap = (logs: LogEvent[]) => {
+  for (const { thread } of logs) {
+    // -1 means the log has no thread
+    if (thread === -1 || threadMap.value[thread]) continue;
+
+    // Number by labels already given out, so two threads never share one
+    const idx = Object.keys(threadMap.value).length;
+    const code = threadCodes[idx % threadCodes.length];
+    threadMap.value[thread] = `${code} [${idx + 1}]`;
+  }
+};
+
 const { data, error } = await useFetch(
   `/api/applications/${appid}/channels/${channelid}`,
   {
@@ -108,18 +117,7 @@ if (error.value) {
 if (data.value) {
   logsData.value = data.value.logs as unknown as LogEvent[];
 
-  const uniqueThreadIDs = Array.from(
-    new Set(logsData.value.map((log) => log.thread)),
-  );
-
-  for (const [idx, threadID] of uniqueThreadIDs.entries()) {
-    if (threadMap.value[threadID]) {
-      continue;
-    }
-    threadMap.value[threadID] = `${threadCodes[idx]} [${idx + 1}]`;
-  }
-
-  threadMap.value["-1"] = "";
+  updateThreadMap(logsData.value);
 }
 
 /** Applies level, type, and message search filters to the master log array. */
@@ -157,6 +155,9 @@ const onTimelinePeriodChange = async (value: number) => {
   })
     .then((res) => {
       logsData.value = res.logs as unknown as LogEvent[];
+      // Live logs that arrived during the reload are part of the response
+      pendingLogs.value = [];
+      updateThreadMap(logsData.value);
     })
     .catch(() => {
       push.error("Failed to fetch channel data.");
@@ -165,18 +166,6 @@ const onTimelinePeriodChange = async (value: number) => {
     .finally(() => {
       loading.value = false;
     });
-};
-
-/** Assigns a human-readable label (e.g. "Alpha [1]") to any thread ID not yet tracked. */
-const updateThreadMap = (logs: LogEvent[]) => {
-  const uniqueThreadIDs = Array.from(new Set(logs.map((log) => log.thread)));
-
-  for (const [idx, threadID] of uniqueThreadIDs.entries()) {
-    if (threadMap.value[threadID]) continue;
-    threadMap.value[threadID] = `${threadCodes[idx]} [${idx + 1}]`;
-  }
-
-  threadMap.value["-1"] = "";
 };
 
 /** Moves buffered live logs into the visible list and scrolls to the top. */
@@ -195,20 +184,29 @@ const flushPendingLogs = () => {
  * Fetches logs newer than lastLogId and queues them in pendingLogs.
  * Auto-flushes immediately if the user is already scrolled to the top.
  */
-const getLiveLogs = async (lastLogId: number, lastLogTimestamp: number) => {
+const getLiveLogs = async (lastLogId: number) => {
   liveLogsLoading.value = true;
 
   await $fetch(`/api/applications/${appid}/channels/${channelid}/live`, {
     headers: useRequestHeaders(["cookie"]),
     query: {
+      period: timelinePeriod.value,
       ...(lastLogId && { lastLogId }),
-      ...(lastLogTimestamp && { lastLogTimestamp }),
     },
   })
     .then((res) => {
-      if (res.logs.length === 0) return;
+      // Live was switched off or the page was left while this was in flight
+      if (!liveLogsInterval.value) return;
 
-      const incoming = res.logs as unknown as LogEvent[];
+      // The list may have been reloaded while this request was in flight
+      const knownIds = new Set(
+        [...pendingLogs.value, ...logsData.value].map((l) => l.id),
+      );
+      const incoming = (res.logs as unknown as LogEvent[]).filter(
+        (l) => !knownIds.has(l.id),
+      );
+      if (incoming.length === 0) return;
+
       pendingLogs.value = [...incoming, ...pendingLogs.value].slice(
         0,
         logLimit.value,
@@ -228,31 +226,35 @@ const getLiveLogs = async (lastLogId: number, lastLogTimestamp: number) => {
     });
 };
 
+const stopLiveLogs = () => {
+  if (liveLogsInterval.value) {
+    clearInterval(liveLogsInterval.value);
+    liveLogsInterval.value = null;
+  }
+};
+
 /**
  * Starts or stops the 2-second live polling interval.
  * Uses Math.max across all known IDs to avoid re-fetching already-seen logs.
  */
-const setLiveLogs = async (value: boolean) => {
+const setLiveLogs = (value: boolean) => {
+  stopLiveLogs();
+
   if (!value) {
     flushPendingLogs();
-    if (liveLogsInterval.value) {
-      clearInterval(liveLogsInterval.value);
-    }
     return;
   }
 
   liveLogsInterval.value = setInterval(async () => {
+    // Skip this tick while a poll or a timeline reload is still running
+    if (liveLogsLoading.value || loading.value) return;
+
     const allKnown = [...pendingLogs.value, ...logsData.value];
 
     const lastLogId =
       allKnown.length > 0 ? Math.max(...allKnown.map((l) => l.id)) : 0;
 
-    const lastLogTimestamp =
-      allKnown.length > 0
-        ? Math.max(...allKnown.map((l) => dayjs(l.created).unix()))
-        : 0;
-
-    await getLiveLogs(lastLogId, lastLogTimestamp);
+    await getLiveLogs(lastLogId);
   }, 2000);
 };
 
@@ -275,7 +277,8 @@ onMounted(() => {
   });
 });
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  stopLiveLogs();
   logListEl.value?.removeEventListener("scroll", onLogListScroll);
 });
 </script>
