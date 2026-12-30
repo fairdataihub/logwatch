@@ -4,18 +4,24 @@ Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introdu
 
 ## Setup
 
-Make sure to install the dependencies:
+This project uses [mise](https://mise.jdx.dev/getting-started.html) to manage Node.js and pnpm. With mise installed and [activated in your shell](https://mise.jdx.dev/getting-started.html#activate-mise), run:
 
 ```bash
-yarn install
+mise trust
+mise install
+mise run setup
 ```
+
+This installs the pinned tool versions and the dependencies, and generates the Prisma client.
+
+Copy `.env.example` to `.env` and fill in the values.
 
 ## Development Server
 
 Start the development server on `http://localhost:3000`:
 
 ```bash
-yarn dev
+pnpm dev
 ```
 
 ## Production
@@ -23,13 +29,13 @@ yarn dev
 Build the application for production:
 
 ```bash
-yarn build
+pnpm build
 ```
 
 Locally preview production build:
 
 ```bash
-yarn preview
+pnpm preview
 ```
 
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
