@@ -15,6 +15,23 @@ if (!process.env.GH_ALLOWED_ORGS && !process.env.GITHUB_ALLOWED_USERS) {
 const GH_ALLOWED_ORGS = process.env.GH_ALLOWED_ORGS?.split(",") ?? [];
 const GITHUB_ALLOWED_USERS = process.env.GITHUB_ALLOWED_USERS?.split(",") ?? [];
 
+const fetchOrgLogins = async (url: string, accessToken: string) => {
+  const response = await fetch(`${url}?per_page=100`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    console.error(`Failed to fetch GitHub orgs: ${response.status}`);
+    return [];
+  }
+
+  const orgs: { login: string }[] = await response.json();
+
+  return orgs.map((org) => org.login);
+};
+
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
 
@@ -48,22 +65,19 @@ export default defineEventHandler(async (event) => {
      */
 
     if (GH_ALLOWED_ORGS.length > 0) {
-      const orgsResponse = await fetch(
-        `https://api.github.com/users/${githubUser.login}/orgs`,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
+      // /user/orgs includes private memberships, but can leave out orgs that
+      // restrict OAuth apps, so check the public memberships as well
+      const userOrgs = (
+        await Promise.all([
+          fetchOrgLogins("https://api.github.com/user/orgs", accessToken),
+          fetchOrgLogins(
+            `https://api.github.com/users/${githubUser.login}/orgs`,
+            accessToken,
+          ),
+        ])
+      ).flat();
 
-      const orgs = await orgsResponse.json();
-
-      const allowedOrgs = GH_ALLOWED_ORGS;
-
-      const userOrgs = orgs.map((org: any) => org.login);
-
-      if (!userOrgs.some((org: any) => allowedOrgs.includes(org))) {
+      if (!userOrgs.some((org) => GH_ALLOWED_ORGS.includes(org))) {
         throw createError({
           status: 403,
           statusMessage: "User is not authorized to access this platform",
