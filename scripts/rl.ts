@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 import "dotenv/config";
 
 let successCount = 0;
@@ -33,12 +33,13 @@ const sendRequest = async () => {
 
     // Extract rate limit headers
     rateLimitInfo.current =
-      response.headers.get("x-ratelimit-current") || rateLimitInfo.remaining;
+      Number(response.headers.get("x-ratelimit-current")) ||
+      rateLimitInfo.remaining;
     rateLimitInfo.limit =
-      response.headers.get("x-ratelimit-limit") || rateLimitInfo.limit;
+      Number(response.headers.get("x-ratelimit-limit")) || rateLimitInfo.limit;
     rateLimitInfo.remaining = rateLimitInfo.limit - rateLimitInfo.current;
     rateLimitInfo.reset =
-      response.headers.get("x-ratelimit-reset") || rateLimitInfo.reset;
+      Number(response.headers.get("x-ratelimit-reset")) || rateLimitInfo.reset;
 
     if (response.status === 429) {
       rateLimitedCount++;

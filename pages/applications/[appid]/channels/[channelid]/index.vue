@@ -186,7 +186,9 @@ const flushPendingLogs = () => {
   logsData.value = [...incoming, ...logsData.value].slice(0, logLimit.value);
   pendingLogs.value = [];
   nextTick(() => logListEl.value?.scrollTo({ top: 0, behavior: "smooth" }));
-  setTimeout(() => { newLogIds.value = new Set(); }, 2000);
+  setTimeout(() => {
+    newLogIds.value = new Set();
+  }, 2000);
 };
 
 /**
@@ -207,7 +209,10 @@ const getLiveLogs = async (lastLogId: number, lastLogTimestamp: number) => {
       if (res.logs.length === 0) return;
 
       const incoming = res.logs as unknown as LogEvent[];
-      pendingLogs.value = [...incoming, ...pendingLogs.value].slice(0, logLimit.value);
+      pendingLogs.value = [...incoming, ...pendingLogs.value].slice(
+        0,
+        logLimit.value,
+      );
 
       const allLogs = [...pendingLogs.value, ...logsData.value];
       updateThreadMap(allLogs);
@@ -265,11 +270,13 @@ const onLogListScroll = () => {
 
 onMounted(() => {
   channelUrl.value = `${window.location.origin}/api/log/${channelid}`;
-  logListEl.value?.addEventListener('scroll', onLogListScroll, { passive: true });
+  logListEl.value?.addEventListener("scroll", onLogListScroll, {
+    passive: true,
+  });
 });
 
 onUnmounted(() => {
-  logListEl.value?.removeEventListener('scroll', onLogListScroll);
+  logListEl.value?.removeEventListener("scroll", onLogListScroll);
 });
 </script>
 
@@ -428,7 +435,7 @@ onUnmounted(() => {
                 style="height: calc(100vh - 165px)"
               >
                 <div
-                  class="sticky top-0 z-10 grid items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400"
+                  class="sticky top-0 z-10 grid items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs font-semibold tracking-wider text-slate-400 uppercase"
                   style="grid-template-columns: 20px 90px 52px 1fr auto 20px"
                 >
                   <div />

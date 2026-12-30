@@ -1,6 +1,5 @@
 import { OAuth2RequestError } from "arctic";
 import { generateIdFromEntropySize } from "lucia";
-import { github } from "~/server/utils/auth";
 
 interface GitHubUser {
   id: string;
@@ -32,10 +31,11 @@ export default defineEventHandler(async (event) => {
 
   try {
     const tokens = await github.validateAuthorizationCode(code);
+    const accessToken = tokens.accessToken();
 
     const githubUserResponse = await fetch("https://api.github.com/user", {
       headers: {
-        Authorization: `Bearer ${tokens.accessToken}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     });
     const githubUser: GitHubUser = await githubUserResponse.json();
@@ -52,7 +52,7 @@ export default defineEventHandler(async (event) => {
         `https://api.github.com/users/${githubUser.login}/orgs`,
         {
           headers: {
-            Authorization: `Bearer ${tokens.accessToken}`,
+            Authorization: `Bearer ${accessToken}`,
           },
         },
       );

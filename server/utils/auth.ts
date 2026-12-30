@@ -1,7 +1,7 @@
 import { Lucia } from "lucia";
 import { PrismaAdapter } from "@lucia-auth/adapter-prisma";
 import { GitHub } from "arctic";
-import { PrismaClient } from "@prisma/client";
+import prisma from "./prisma";
 // import { webcrypto } from "node:crypto";
 
 // If we are in a node 18 environment, we need to polyfill webcrypto
@@ -10,13 +10,12 @@ import { PrismaClient } from "@prisma/client";
 // globalThis.crypto = webcrypto as Crypto;
 // }
 
-const client = new PrismaClient();
-
-const adapter = new PrismaAdapter(client.session, client.user);
+const adapter = new PrismaAdapter(prisma.session, prisma.user);
 
 export const github = new GitHub(
   process.env.GH_CLIENT_ID!,
   process.env.GH_CLIENT_SECRET!,
+  null, // Use the callback URL configured in the GitHub OAuth app
 );
 
 export const lucia = new Lucia(adapter, {

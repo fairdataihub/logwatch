@@ -63,7 +63,14 @@ const createChannel = () => {
       })
         .then((res) => {
           if ("channel" in res) {
-            application.value?.channels.push(res.channel);
+            // useFetch data is shallow, so replace the object to trigger updates
+            if (application.value) {
+              application.value = {
+                ...application.value,
+                channels: [...application.value.channels, res.channel],
+              };
+            }
+
             push.success("Channel created successfully.");
 
             newChannelModal.value = false;

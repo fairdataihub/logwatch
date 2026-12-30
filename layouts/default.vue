@@ -93,7 +93,7 @@ const updateChannelRoute = (value: string) => {
     :class="{ 'debug-screens': devMode }"
   >
     <div class="relative z-20 mx-auto w-full border-b px-5">
-      <header class="mb-2 flex items-center justify-between pb-2 pt-4">
+      <header class="mb-2 flex items-center justify-between pt-4 pb-2">
         <nav class="items-center">
           <n-flex>
             <NuxtLink

@@ -31,21 +31,9 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  // hacky but works
-  // Delete logs older than expiration
+  // Hide expired logs that the logs:cleanup task has not deleted yet
   const { expiration } = channel; // in mins
   const expirationTime = now.subtract(expiration, "minutes");
-
-  await prisma.log.deleteMany({
-    where: {
-      channel: {
-        id: channelid,
-      },
-      created: {
-        lte: expirationTime.toDate(),
-      },
-    },
-  });
 
   const logs = await prisma.log.findMany({
     where: {
@@ -53,6 +41,7 @@ export default defineEventHandler(async (event) => {
         id: channelid,
       },
       created: {
+        gt: expirationTime.toDate(),
         gte: startTime.toDate(),
         lte: now.toDate(),
       },

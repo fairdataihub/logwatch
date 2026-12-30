@@ -1,5 +1,9 @@
+import tailwindcss from "@tailwindcss/vite";
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  compatibilityDate: "2026-12-30",
+
   app: {
     head: {
       title: "logwatch",
@@ -14,13 +18,18 @@ export default defineNuxtConfig({
     pageTransition: { name: "page", mode: "out-in" },
   },
 
+  build: {
+    // naive-ui's dependencies import seemly files without extensions, which
+    // Node can't resolve at runtime unless they are bundled
+    transpile: ["seemly"],
+  },
+
   colorMode: {
     classPrefix: "",
     classSuffix: "-mode",
     componentName: "ColorScheme",
     fallback: "light", // fallback value if not system preference found
     globalName: "__NUXT_COLOR_MODE__",
-    hid: "nuxt-color-mode-script",
     preference: "light", // default value of $colorMode.preference
     storageKey: "nuxt-color-mode",
   },
@@ -39,7 +48,6 @@ export default defineNuxtConfig({
   // },
 
   modules: [
-    "@nuxtjs/tailwindcss",
     "@bg-dev/nuxt-naiveui",
     "notivue/nuxt",
     "@nuxtjs/color-mode",
@@ -54,7 +62,7 @@ export default defineNuxtConfig({
         },
       },
     ],
-    "nuxt-icon",
+    "@nuxt/icon",
     "nuxt-rate-limit",
   ],
 
@@ -65,6 +73,13 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    experimental: {
+      tasks: true,
+    },
+    scheduledTasks: {
+      // Delete expired logs every 10 minutes
+      "*/10 * * * *": ["logs:cleanup"],
+    },
     // azure: {
     //   config: {
     //     platform: {
@@ -86,5 +101,9 @@ export default defineNuxtConfig({
 
   notivue: {
     position: "bottom-right",
+  },
+
+  vite: {
+    plugins: [tailwindcss()],
   },
 });

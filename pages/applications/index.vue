@@ -38,7 +38,11 @@ const createApplication = () => {
       })
         .then((res) => {
           if ("application" in res) {
-            applications.value?.push({ ...res.application, channels: [] });
+            // useFetch data is shallow, so replace the array to trigger updates
+            applications.value = [
+              ...(applications.value ?? []),
+              { ...res.application, channels: [] },
+            ];
             push.success("Application created successfully.");
 
             newApplicationModal.value = false;

@@ -1,6 +1,61 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+ * Same as `@import "tailwindcss"`, except utilities are not in a cascade layer.
+ * Naive UI's styles are unlayered, so they would always override layered
+ * utilities (e.g. `max-w-xs` on an `n-input`).
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+@plugin "@tailwindcss/typography";
+@plugin "tailwindcss-debug-screens";
+
+@theme {
+  --font-inter:
+    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-primary: var(--font-inter);
+
+  --animate-float-item: float 5s ease-in-out infinite;
+  --animate-float-opposite: float-diff 4s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+
+  @keyframes float-diff {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-17px);
+    }
+  }
+}
+
+/* Keep the Tailwind 3 defaults for border color and button cursor */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /* Reset CSS */
 @layer reset {
@@ -21,8 +76,9 @@ body {
   @apply text-slate-700;
 }
 
+/* Not in the base layer: Naive UI sets its own unlayered font on body */
 body {
-  @apply min-h-full;
+  @apply min-h-full font-inter text-base;
 }
 
 @layer base {
@@ -63,13 +119,12 @@ body {
     @apply font-inter text-base font-bold md:text-lg;
   }
 
-  body,
   p {
     @apply font-inter text-base;
   }
 
   pre {
-    @apply whitespace-pre-wrap text-xs;
+    @apply text-xs whitespace-pre-wrap;
   }
 
   ol {
@@ -107,7 +162,8 @@ body {
 
 @layer utilities {
   .animated-underline {
-    background-image: linear-gradient(#33333300, #33333300),
+    background-image:
+      linear-gradient(#33333300, #33333300),
       linear-gradient(
         to right,
         var(--color-primary-400),
@@ -124,8 +180,8 @@ body {
   @media (prefers-reduced-motion: no-preference) {
     .animated-underline {
       transition: 0.3s ease;
-      transition-property: background-size, color, background-color,
-        border-color;
+      transition-property:
+        background-size, color, background-color, border-color;
     }
   }
   .animated-underline:hover,
@@ -138,8 +194,8 @@ body {
 
 .link-underline {
   border-bottom-width: 0;
-  background-image: linear-gradient(transparent, transparent),
-    linear-gradient(#fff, #fff);
+  background-image:
+    linear-gradient(transparent, transparent), linear-gradient(#fff, #fff);
   background-size: 0 3px;
   background-position: 0 100%;
   background-repeat: no-repeat;
@@ -147,8 +203,8 @@ body {
 }
 
 .link-underline-black {
-  background-image: linear-gradient(transparent, transparent),
-    linear-gradient(#22d3ee, #22d3ee);
+  background-image:
+    linear-gradient(transparent, transparent), linear-gradient(#22d3ee, #22d3ee);
 }
 
 .link-underline:hover {

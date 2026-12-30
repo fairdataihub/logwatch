@@ -49,7 +49,9 @@ const emit = defineEmits<{
       <n-tag v-if="isLive" round :bordered="false" type="success" size="small">
         Live
         <template #icon>
-          <span class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
+          <span
+            class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-green-500"
+          />
         </template>
       </n-tag>
     </div>

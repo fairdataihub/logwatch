@@ -1,5 +1,4 @@
 import dayjs from "dayjs";
-import { parse } from "vue/compiler-sfc";
 
 export default defineEventHandler(async (event) => {
   const user = protectRoute(event);

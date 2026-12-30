@@ -11,7 +11,7 @@ watchEffect(() => {
 <template>
   <main class="flex h-full w-full justify-center">
     <div
-      class="mt-20 flex h-max max-w-lg flex-col items-center rounded-lg border bg-white p-6 shadow-sm"
+      class="mt-20 flex h-max max-w-lg flex-col items-center rounded-lg border bg-white p-6 shadow-xs"
     >
       <img
         src="https://www.svgrepo.com/show/219383/login.svg"

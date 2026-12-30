@@ -3,10 +3,11 @@
     "*.css": "tailwindcss"
   },
   "css.validate": false,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
   "editor.tabSize": 2,
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
+    "source.fixAll.oxc": "explicit"
   },
   "vue.codeActions.enabled": false,
   "editor.hover.enabled": "on"

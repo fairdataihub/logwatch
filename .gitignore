@@ -6,6 +6,9 @@
 .cache
 dist
 
+# Prisma generated client
+shared/generated
+
 # Node dependencies
 node_modules
 
